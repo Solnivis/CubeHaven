@@ -106,6 +106,26 @@ git push -u origin deploy
 4. Render reads `render.yaml` and shows one free web service named `voltrealm`. Confirm it. Render installs `ws` (`npm ci --omit=dev`), starts `npm start`, and checks `/health`.
 5. Wait until the service is **Live**. Its URL looks like `https://voltrealm-xxxx.onrender.com`. Open `https://<your-url>/health`.
 
+#### This project's live Render service (already set up)
+
+- Public link: `https://voltrealm.onrender.com`
+- Health check: `https://voltrealm.onrender.com/health`
+- Render service: `voltrealm` (ID `srv-dclpsluk1f9s738mach0`), Free plan, Frankfurt
+- Source: `https://github.com/Solnivis/CubeHaven`, branch `deploy`. Render does not use `main`.
+- Settings: runtime Node, `NODE_VERSION=20.19.2`, `MAX_PLAYERS=16`, build command `npm ci --omit=dev`, start command `npm start`, health check path `/health`, auto-deploy on.
+
+To publish an update to this live service:
+
+```bash
+npm run build && npm run pack:deploy
+cd deploy
+git add -A
+git commit -m "Update VoltRealm server"
+git push
+```
+
+Render rebuilds and restarts `voltrealm` from the `deploy` branch after each push. Open the health URL and confirm `"ok":true`. A restart clears the edits and clans that the server keeps in memory.
+
 If you prefer to make the service by hand in the Render dashboard:
 
 | Setting | Value |
