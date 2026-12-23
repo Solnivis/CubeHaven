@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>VoltRealm — A Solnivis Production</title>
+<link rel="icon" id="app-favicon" type="image/png">
+<link rel="apple-touch-icon" id="app-touch-icon">
+  <script type="module" crossorigin src="./assets/index-DHBTUbOI.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C_uN041L.css">
+</head>
+<body class="menu-mode">
+<div id="splash" role="status" aria-label="Loading Solnivis">
+  <canvas id="splash-sky" aria-hidden="true"></canvas>
+  <div class="splash-frame" aria-hidden="true"><span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span></div>
+  <div class="splash-stage">
+    <img class="sol-mark" data-ico="sol-mark" alt="" aria-hidden="true">
+    <div class="sol-presents"><span class="sol-name">SOLNIVIS</span><span class="sol-sep">&#10022;</span><span class="sol-presents-word">PRESENTS</span></div>
+    <h1 class="splash-title">VOLTREALM</h1>
+    <div class="splash-subtitle"><span class="rule"></span>A WORLD OF YOUR OWN<span class="rule"></span></div>
+    <div class="splash-bar"><div id="splash-bar-fill"></div></div>
+    <div class="splash-tip" id="splash-tip"></div>
+    <div class="sol-sign">Solnivis &middot; Crafted in Rust &amp; WebAssembly</div>
+  </div>
+</div>
+
+<canvas id="game"></canvas>
+<div id="upside-grain" aria-hidden="true"></div>
+<div id="weather-overlay" aria-hidden="true"></div>
+
+<!-- Main menu: left-aligned floating command bar over the live world camera -->
+<div id="mainmenu" class="menu-screen">
+  <div class="menu-shade" aria-hidden="true"></div>
+  <div class="cmd-menu">
+    <header class="cmd-head">
+      <div class="cmd-title-row">
+        <h1 class="cmd-title" aria-label="VoltRealm"><img class="title-logo" data-ico="title-logo" alt="VoltRealm"></h1>
+      </div>
+      <div class="cmd-tagline">
+        <span class="cmd-badge">BETA 1.2.0</span>
+        <span class="cmd-badge amber">RUST + WASM</span>
+        <span class="cmd-splash" id="mc-splash">Rust-powered!</span>
+      </div>
+    </header>
+    <div class="px-rule"><span></span></div>
+    <nav class="cmd-stack" aria-label="Main menu">
+      <button class="px-btn px-btn-primary cmd-play" id="menu-play" type="button">
+        <img class="ico px-ico" data-ico="i-play" alt="" aria-hidden="true">
+        <span class="px-btn-label">GAME HUB</span>
+        <span class="px-btn-hint">SELECT GAME MODE</span>
+      </button>
+      <div class="cmd-tex-row">
+        <span class="cmd-label">TEXTURE PACK</span>
+        <div class="seg" id="main-tex-seg" role="group" aria-label="Texture pack resolution">
+          <button class="seg-btn" data-res="16" type="button" aria-pressed="false"><b>16×16</b><small>RETRO</small></button>
+          <button class="seg-btn" data-res="32" type="button" aria-pressed="true"><b>32×32</b><small>CLASSIC</small></button>
+        </div>
+      </div>
+      <button class="px-btn" id="menu-settings" type="button">
+        <img class="ico px-ico" data-ico="i-sliders" alt="" aria-hidden="true">
+        <span class="px-btn-label">SETTINGS</span>
+        <span class="px-btn-hint">GRAPHICS · CONTROLS · HUD</span>
+      </button>
+      <div class="cmd-world">
+        <div class="cmd-world-info">
+          <span class="cmd-label">WORLD</span>
+          <span class="cmd-world-name" id="main-world-name">NO SAVED WORLD</span>
+          <span class="cmd-world-meta" id="main-world-meta">PRESS PLAY TO CREATE OR LOAD ONE</span>
+        </div>
+        <button class="px-btn px-btn-sm px-btn-amber" id="menu-new-seed" type="button" title="Create a new world with your own seed">
+          <img class="ico px-ico" data-ico="i-plus" alt="" aria-hidden="true"><span>NEW SEED</span>
+        </button>
+      </div>
+      <div class="cmd-mini-row">
+        <button class="px-btn px-btn-sm px-btn-ghost" id="menu-skins" type="button"><img class="ico px-ico" data-ico="i-skin" alt="" aria-hidden="true"><span>SKINS</span></button>
+        <button class="px-btn px-btn-sm px-btn-ghost" id="menu-profile" type="button"><img class="ico px-ico" data-ico="i-stats" alt="" aria-hidden="true"><span>PROFILE</span></button>
+        <button class="px-btn px-btn-sm px-btn-ghost" id="menu-help" type="button"><img class="ico px-ico" data-ico="i-help" alt="" aria-hidden="true"><span>HOW TO PLAY</span></button>
+      </div>
+    </nav>
+    <footer class="cmd-foot">
+      <span>SOLNIVIS PRODUCTION</span>
+      <span class="cmd-foot-dot" aria-hidden="true"></span>
+      <span id="menu-res-badge">32 PX</span>
+      <span class="cmd-foot-dot" aria-hidden="true"></span>
+      <span>LIVE WORLD CAMERA</span>
+    </footer>
+  </div>
+</div>
+
+<!-- Game Mode Hub -->
+<div id="hub" class="modal">
+  <div class="panel menu-panel hub-panel">
+    <div class="hub-head">
+      <div><span class="px-kicker">VOLTREALM</span><h1>GAME MODE HUB</h1></div>
+      <button class="px-icon-btn" id="hub-close" type="button" aria-label="Close game mode hub"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+    </div>
+    <p class="hub-intro">Choose a game mode to play. Each mode has its own rules, inventory, and respawn logic.</p>
+    <div class="hub-grid" id="hub-grid">
+      <!-- Mode cards will be populated by JavaScript -->
+    </div>
+    <div class="hub-footer">
+      <button class="px-btn px-btn-sm px-btn-primary" id="hub-play" type="button"><img class="ico px-ico" data-ico="i-play" alt="" aria-hidden="true"><span>PLAY SELECTED MODE</span></button>
+      <button class="px-btn px-btn-sm px-btn-amber" id="hub-back" type="button"><img class="ico px-ico" data-ico="i-refresh" alt="" aria-hidden="true"><span>BACK TO MENU</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- Worlds list -->
+<div id="worlds" class="modal">
+  <div class="panel menu-panel worlds-panel">
+    <div class="worlds-head">
+      <div><span class="px-kicker">SOLNIVIS WORLDS</span><h1>SELECT WORLD</h1></div>
+      <button class="px-icon-btn" id="worlds-close" type="button" aria-label="Close world list"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+    </div>
+    <div class="worlds-list" id="worlds-list"></div>
+    <div class="worlds-actions">
+      <button class="px-btn px-btn-sm px-btn-amber" id="worlds-new" type="button"><img class="ico px-ico" data-ico="i-plus" alt="" aria-hidden="true"><span>CREATE NEW WORLD</span></button>
+      <button class="px-btn px-btn-sm px-btn-danger" id="worlds-delete" type="button" disabled><img class="ico px-ico" data-ico="i-trash" alt="" aria-hidden="true"><span>DELETE</span></button>
+      <button class="px-btn px-btn-sm px-btn-primary" id="worlds-play" type="button" disabled><img class="ico px-ico" data-ico="i-play" alt="" aria-hidden="true"><span>PLAY SELECTED WORLD</span></button>
+    </div>
+    <div class="inv-msg" id="worlds-msg" role="status"></div>
+  </div>
+</div>
+
+<!-- Create New World -->
+<div id="newworld" class="modal">
+  <div class="panel menu-panel newworld-panel">
+    <div class="drawer-head">
+      <div><span class="px-kicker">NEW SAVE</span><h1>CREATE NEW WORLD</h1></div>
+      <button class="px-icon-btn" id="nw-cancel-x" type="button" aria-label="Cancel" onclick="document.getElementById('nw-cancel').click()"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+    </div>
+    <label class="field-label" for="nw-name">World Name</label>
+    <input id="nw-name" class="mc-input" type="text" maxlength="40" placeholder="New World" autocomplete="off">
+    <label class="field-label" for="nw-seed">Seed (words or number; empty = random)</label>
+    <input id="nw-seed" class="mc-input" type="text" maxlength="40" placeholder="Random" autocomplete="off">
+    <div class="field-label">Game Mode</div>
+    <div class="mode-row" id="nw-modes">
+      <button class="px-btn px-btn-sm mode-btn active" data-mode="survival" type="button">Survival</button>
+      <button class="px-btn px-btn-sm mode-btn" data-mode="creative" type="button">Creative</button>
+      <button class="px-btn px-btn-sm mode-btn" data-mode="adventure" type="button">Adventure</button>
+    </div>
+    <div class="mode-desc" id="nw-mode-desc"></div>
+    <div class="field-label">Difficulty</div>
+    <div class="mode-row" id="nw-difficulty">
+      <button class="px-btn px-btn-sm diff-btn" data-difficulty="peaceful" type="button">Peaceful</button>
+      <button class="px-btn px-btn-sm diff-btn" data-difficulty="easy" type="button">Easy</button>
+      <button class="px-btn px-btn-sm diff-btn active" data-difficulty="normal" type="button">Normal</button>
+      <button class="px-btn px-btn-sm diff-btn" data-difficulty="hard" type="button">Hard</button>
+    </div>
+    <div class="mode-desc" id="nw-diff-desc"></div>
+    <button class="px-btn px-btn-sm px-btn-amber" id="nw-ff" type="button" style="width:100%">Friendly Fire: OFF</button>
+    <div class="nw-actions">
+      <button class="px-btn px-btn-sm" id="nw-cancel" type="button">Cancel</button>
+      <button class="px-btn px-btn-sm px-btn-primary" id="nw-create" type="button"><img class="ico px-ico" data-ico="i-play" alt="" aria-hidden="true"><span>Create New World</span></button>
+    </div>
+    <div class="inv-msg" id="nw-msg" role="status"></div>
+  </div>
+</div>
+
+<!-- Resource & behavior packs -->
+<div id="packs" class="modal">
+  <div class="panel menu-panel packs-panel">
+    <div class="drawer-head">
+      <div><span class="px-kicker">IMPORT &amp; MANAGE</span><h1>RESOURCE &amp; BEHAVIOR PACKS</h1></div>
+    </div>
+    <p class="pack-hint">Import a Solnivis JSON pack, a Java resource or behavior pack ZIP, or a Bloxd JSON pack. Resource packs override the block tiles; behavior packs add crafting recipes. Every pack keeps its own error list.</p>
+    <div class="pack-import-row">
+      <label class="px-btn px-btn-sm px-btn-amber file-btn"><img class="ico px-ico" data-ico="i-pack" alt="" aria-hidden="true"><span>IMPORT PACK (.json / .zip)</span><input id="pack-file" type="file" accept=".json,.zip,application/json,application/zip" hidden></label>
+      <button class="px-btn px-btn-sm" id="packs-refresh" type="button"><img class="ico px-ico" data-ico="i-refresh" alt="" aria-hidden="true"><span>REFRESH</span></button>
+    </div>
+    <div class="pack-list" id="pack-list"></div>
+    <div class="inv-msg" id="packs-msg" role="status"></div>
+    <button class="px-btn px-btn-sm px-btn-primary done" id="packs-done" type="button">DONE</button>
+  </div>
+</div>
+
+<!-- Storage & mods -->
+<div id="storage" class="modal">
+  <div class="panel menu-panel storage-panel">
+    <div class="drawer-head">
+      <div><span class="px-kicker">SAVES &amp; MODS</span><h1>STORAGE &amp; MODS</h1></div>
+    </div>
+    <div id="storage-summary" class="storage-summary"></div>
+    <div class="storage-actions">
+      <button class="px-btn px-btn-sm" id="storage-refresh" type="button"><img class="ico px-ico" data-ico="i-refresh" alt="" aria-hidden="true"><span>REFRESH</span></button>
+    </div>
+    <div id="storage-list" class="storage-list"></div>
+    <div class="inv-msg" id="storage-msg" role="status"></div>
+    <button class="px-btn px-btn-sm px-btn-primary done" id="storage-done" type="button">DONE</button>
+  </div>
+</div>
+
+<!-- Customize Touch Layout -->
+<div id="touch-layout" class="modal">
+  <div class="panel menu-panel" role="dialog" aria-label="Customize Touch Layout">
+    <div class="drawer-head">
+      <div><span class="px-kicker">TOUCH LAYOUT</span><h1>CUSTOMIZE TOUCH LAYOUT</h1></div>
+      <button class="px-icon-btn" id="touch-layout-close" type="button" aria-label="Close"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+    </div>
+    <div class="panel-body">
+      <div class="set-group-title">BUTTON SCALE &amp; OPACITY</div>
+      <div class="set-row set-col">
+        <div class="set-label"><b>Movement Pad / Joystick</b><small id="ml-pad-scale-val">100%</small></div>
+        <input id="ml-pad-scale" class="px-range" type="range" min="70" max="140" step="5" value="100">
+      </div>
+      <div class="set-row set-col">
+        <div class="set-label"><b>Movement Pad / Joystick Opacity</b><small id="ml-pad-opacity-val">100%</small></div>
+        <input id="ml-pad-opacity" class="px-range" type="range" min="30" max="100" step="5" value="100">
+      </div>
+      <div class="set-row set-col">
+        <div class="set-label"><b>Sneak Button</b><small id="ml-sneak-scale-val">100%</small></div>
+        <input id="ml-sneak-scale" class="px-range" type="range" min="70" max="140" step="5" value="100">
+      </div>
+      <div class="set-row set-col">
+        <div class="set-label"><b>Sneak Button Opacity</b><small id="ml-sneak-opacity-val">100%</small></div>
+        <input id="ml-sneak-opacity" class="px-range" type="range" min="30" max="100" step="5" value="100">
+      </div>
+      <div class="set-row set-col">
+        <div class="set-label"><b>Jump Button (bottom-right)</b><small id="ml-jump-scale-val">100%</small></div>
+        <input id="ml-jump-scale" class="px-range" type="range" min="70" max="140" step="5" value="100">
+      </div>
+      <div class="set-row set-col">
+        <div class="set-label"><b>Jump Button Opacity</b><small id="ml-jump-opacity-val">100%</small></div>
+        <input id="ml-jump-opacity" class="px-range" type="range" min="30" max="100" step="5" value="100">
+      </div>
+      <div class="set-hint">Drag the buttons on the game screen to reposition them; this panel only changes size and transparency. Use Reset to restore the default layout.</div>
+      <button class="px-btn px-btn-sm px-btn-danger" id="ml-reset" type="button"><img class="ico px-ico" data-ico="i-refresh" alt="" aria-hidden="true"><span>RESET TO DEFAULT</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- How to Play -->
+<div id="help" class="modal">
+  <div class="panel menu-panel help-panel">
+    <div class="drawer-head">
+      <div><span class="px-kicker">FIELD GUIDE</span><h1>HOW TO PLAY</h1></div>
+    </div>
+    <div class="help-grid">
+      <div class="help-row"><span class="help-key">W A S D</span><span>Move (desktop). Double-tap W or hold Ctrl to sprint.</span></div>
+      <div class="help-row"><span class="help-key">Space</span><span>Jump. Double-tap Space in Creative to toggle flying. Hold Space to go up, hold Shift to go down.</span></div>
+      <div class="help-row"><span class="help-key">Shift</span><span>Sneak. Stops you at block edges so you never walk off a ledge.</span></div>
+      <div class="help-row"><span class="help-key">Left click</span><span>Hold to break a block; click a creature to attack. Right click places or interacts (crafting table, furnace, enchanting table).</span></div>
+      <div class="help-row"><span class="help-key">Middle click</span><span>Pick the block you look at into the hotbar.</span></div>
+      <div class="help-row"><span class="help-key">E / Q</span><span>E opens the inventory. Q drops one item.</span></div>
+      <div class="help-row"><span class="help-key">F5 / T / F3</span><span>F5 switches first/third person. T opens chat. F3 toggles the stats pill.</span></div>
+      <div class="help-row"><span class="help-key">Esc</span><span>Pause menu and settings (releases the mouse).</span></div>
+      <div class="help-row"><span class="help-key">1-9 / wheel</span><span>Pick a hotbar slot. The active slot is highlighted.</span></div>
+      <div class="help-row"><span class="help-key">D-pad + JUMP</span><span>Touch: move with the pad, tap JUMP to jump. Double-tap forward or the center to sprint.</span></div>
+      <div class="help-row"><span class="help-key">Right side drag</span><span>Touch: drag the right side of the screen to look around. Settings swap this for left-handed play.</span></div>
+      <div class="help-row"><span class="help-key">Tap / Hold</span><span>Touch: tap a block to place or interact, hold to break with crack progress. Tap a mob to attack.</span></div>
+      <div class="help-row"><span class="help-key">Touch buttons</span><span>SNEAK, BAG (inventory), CHAT and II (pause) sit beside the D-pad.</span></div>
+      <div class="help-row"><span class="help-key">Enchanting</span><span>Place an enchanting table, then right-click or tap it. Put a tool, weapon or armor in the slot and spend XP levels on one of three offers.</span></div>
+      <div class="help-row"><span class="help-key">XP</span><span>Ores, mobs, smelting, quests and combos give XP in the current world only. Dying drops half of it.</span></div>
+      <div class="help-row"><span class="help-key">Ctrl+Z</span><span>Undo the last block edit (building tool).</span></div>
+      <div class="help-row"><span class="help-key">Profile</span><span>Account level unlocks cosmetics only: titles, trails, palettes and emotes. No extra power.</span></div>
+    </div>
+    <button class="px-btn px-btn-sm px-btn-primary done" id="help-done" type="button">DONE</button>
+  </div>
+</div>
+
+<!-- Skins -->
+<div id="skins" class="modal">
+  <div class="panel skin-panel">
+    <div class="skins-head">
+      <div><span class="px-kicker">CHARACTER</span><h1>SKINS</h1></div>
+      <button class="px-btn px-btn-sm skin-close" id="skins-done" type="button">DONE</button>
+    </div>
+    <div class="skins-body">
+      <div class="skin-preview-box">
+        <canvas id="skin-preview"></canvas>
+        <div id="skin-preview-name">Kai — Classic (Built-in)</div>
+      </div>
+      <div class="skin-controls">
+        <div class="skin-row">
+          <button class="px-btn px-btn-sm opt-btn" id="skin-import-btn" type="button">Import PNG Skin</button>
+          <button class="px-btn px-btn-sm opt-btn" id="skin-body-btn" type="button">Body: Classic</button>
+        </div>
+        <input id="skin-file" class="skin-file-input" type="file" accept="image/png,.png" tabindex="-1" aria-hidden="true">
+        <div class="skin-hint">Use a 64×64 skin, or a legacy 64×32 PNG (converted). Classic/Slim is detected; you can switch it.</div>
+        <div class="skin-layers-label">Outer layers</div>
+        <div class="skin-layers">
+          <button class="px-btn px-btn-sm skin-layer" data-layer="hat" type="button">Hat: ON</button>
+          <button class="px-btn px-btn-sm skin-layer" data-layer="jacket" type="button">Jacket: ON</button>
+          <button class="px-btn px-btn-sm skin-layer" data-layer="sleeves" type="button">Sleeves: ON</button>
+          <button class="px-btn px-btn-sm skin-layer" data-layer="pants" type="button">Pants: ON</button>
+        </div>
+        <div class="skin-list-label">Saved skins</div>
+        <div class="skin-list" id="skin-list"></div>
+        <div class="skin-message" id="skin-msg" role="status"></div>
+        <button class="px-btn px-btn-sm px-btn-danger" id="skin-delete-btn" type="button">Delete Skin</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabbed Settings drawer -->
+<div id="settings" class="modal settings-modal">
+  <div class="px-panel drawer settings-drawer" role="dialog" aria-label="Settings">
+    <div class="drawer-head">
+      <div><span class="px-kicker">SOLNIVIS CONFIG</span><h1>SETTINGS</h1></div>
+      <button class="px-icon-btn" id="settings-done" type="button" aria-label="Close settings"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+    </div>
+    <div class="drawer-tabs" role="tablist" aria-label="Settings tabs">
+      <button class="tab-btn active" data-tab="graphics" role="tab" aria-selected="true" type="button"><img class="ico px-ico" data-ico="i-tex" alt="" aria-hidden="true"><span>GRAPHICS</span></button>
+      <button class="tab-btn" data-tab="controls" role="tab" aria-selected="false" type="button"><img class="ico px-ico" data-ico="i-keyboard" alt="" aria-hidden="true"><span>CONTROLS</span></button>
+      <button class="tab-btn" data-tab="hud" role="tab" aria-selected="false" type="button"><img class="ico px-ico" data-ico="i-hud" alt="" aria-hidden="true"><span>HUD &amp; AUDIO</span></button>
+    </div>
+    <div class="drawer-body">
+      <section class="tab-panel active" data-panel="graphics">
+        <div class="set-group-title">GRAPHICS PRESET</div>
+        <div class="set-row">
+          <div class="set-label"><b>Quality Preset</b><small id="set-preset-note">Auto: picks Potato, Medium or High from measured FPS</small></div>
+          <div class="seg" id="seg-preset" role="group" aria-label="Graphics preset">
+            <button class="seg-btn" data-setting="graphicsPreset" data-value="auto" type="button" aria-pressed="true">AUTO</button>
+            <button class="seg-btn" data-setting="graphicsPreset" data-value="potato" type="button" aria-pressed="false">POTATO</button>
+            <button class="seg-btn" data-setting="graphicsPreset" data-value="medium" type="button" aria-pressed="false">MEDIUM</button>
+            <button class="seg-btn" data-setting="graphicsPreset" data-value="high" type="button" aria-pressed="false">HIGH</button>
+          </div>
+        </div>
+        <div class="set-group-title">TEXTURE PACK</div>
+        <div class="set-row">
+          <div class="set-label"><b>Texture Resolution</b><small>Built-in Solnivis Classic pack</small></div>
+          <div class="seg" id="seg-tex" role="group" aria-label="Texture resolution">
+            <button class="seg-btn" data-res="16" type="button" aria-pressed="false">16×16</button>
+            <button class="seg-btn" data-res="32" type="button" aria-pressed="true">32×32</button>
+          </div>
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Render Distance</b><small id="set-rd-val">3 chunks</small></div>
+          <input id="set-rd" class="px-range" type="range" min="1" max="4" step="1" value="3">
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Shadows</b><small>Follows the player, updates on demand</small></div>
+          <div class="seg" id="seg-shadows" role="group" aria-label="Shadow quality">
+            <button class="seg-btn" data-setting="shadows" data-value="off" type="button" aria-pressed="false">OFF</button>
+            <button class="seg-btn" data-setting="shadows" data-value="low" type="button" aria-pressed="false">LOW</button>
+            <button class="seg-btn" data-setting="shadows" data-value="medium" type="button" aria-pressed="false">MED</button>
+            <button class="seg-btn" data-setting="shadows" data-value="high" type="button" aria-pressed="true">HIGH</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Clouds</b><small>Fancy adds soft edges and sun shading</small></div>
+          <div class="seg" id="seg-clouds" role="group" aria-label="Cloud quality">
+            <button class="seg-btn" data-setting="clouds" data-value="off" type="button" aria-pressed="false">OFF</button>
+            <button class="seg-btn" data-setting="clouds" data-value="fast" type="button" aria-pressed="false">FAST</button>
+            <button class="seg-btn" data-setting="clouds" data-value="fancy" type="button" aria-pressed="true">FANCY</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Particles</b><small>Break, hit and ambient particle limit</small></div>
+          <div class="seg" id="seg-particles" role="group" aria-label="Particle quality">
+            <button class="seg-btn" data-setting="particles" data-value="low" type="button" aria-pressed="false">LOW</button>
+            <button class="seg-btn" data-setting="particles" data-value="medium" type="button" aria-pressed="false">MED</button>
+            <button class="seg-btn" data-setting="particles" data-value="high" type="button" aria-pressed="true">HIGH</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Dynamic Lights</b><small>Torch and block glow. Low keeps 4 nearest lights for weak devices</small></div>
+          <div class="seg" id="seg-dynlights" role="group" aria-label="Dynamic light quality">
+            <button class="seg-btn" data-setting="dynamicLights" data-value="high" type="button" aria-pressed="true">HIGH</button>
+            <button class="seg-btn" data-setting="dynamicLights" data-value="low" type="button" aria-pressed="false">LOW</button>
+            <button class="seg-btn" data-setting="dynamicLights" data-value="off" type="button" aria-pressed="false">OFF</button>
+          </div>
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Field of View</b><small id="set-fov-val">70°</small></div>
+          <input id="set-fov" class="px-range" type="range" min="60" max="110" step="1" value="70">
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Brightness</b><small id="set-brightness-val">100%</small></div>
+          <input id="set-brightness" class="px-range" type="range" min="60" max="160" step="5" value="100">
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Fog</b><small>Distance haze on the horizon</small></div>
+          <button class="px-switch on" id="set-fog" data-toggle="fog" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Pixel Crispness / Resolution Scale</b><small id="set-scale-val">100%</small></div>
+          <input id="set-scale" class="px-range" type="range" min="25" max="100" step="5" value="100">
+        </div>
+        <div class="set-group-title">CHARACTER &amp; CONTENT</div>
+        <div class="set-grid2">
+          <button class="px-btn px-btn-sm" id="opt-char" type="button">Character: Kai (Classic)</button>
+          <button class="px-btn px-btn-sm" id="opt-layers" type="button">3D Layers: Near players</button>
+          <button class="px-btn px-btn-sm" id="opt-packs" type="button"><img class="ico px-ico" data-ico="i-pack" alt="" aria-hidden="true"><span>PACKS...</span></button>
+          <button class="px-btn px-btn-sm" id="opt-storage" type="button"><img class="ico px-ico" data-ico="i-storage" alt="" aria-hidden="true"><span>STORAGE &amp; MODS...</span></button>
+        </div>
+        <button class="px-btn px-btn-sm px-btn-danger" id="opt-reset" type="button"><img class="ico px-ico" data-ico="i-refresh" alt="" aria-hidden="true"><span>RESET TO DEFAULTS</span></button>
+      </section>
+
+      <section class="tab-panel" data-panel="controls">
+        <div class="set-group-title">DESKTOP CONTROLS</div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Mouse Sensitivity</b><small id="set-sens-val">100%</small></div>
+          <input id="set-sens" class="px-range" type="range" min="25" max="200" step="5" value="100">
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Invert Y</b><small>Flip up / down look</small></div>
+          <button class="px-switch" id="set-inverty" data-toggle="invertY" type="button" role="switch" aria-checked="false"><span class="sw-knob"></span><span class="sw-text">OFF</span></button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Crouch / Sneak</b><small>Hold or toggle (hold stops you at block edges)</small></div>
+          <div class="seg" role="group" aria-label="Crouch mode">
+            <button class="seg-btn" data-setting="crouchMode" data-value="hold" type="button">HOLD</button>
+            <button class="seg-btn" data-setting="crouchMode" data-value="toggle" type="button">TOGGLE</button>
+          </div>
+        </div>
+        <div class="set-group-title">MOBILE CONTROLS</div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Look Sensitivity (Touch)</b><small id="set-looksens-val">100%</small></div>
+          <input id="set-looksens" class="px-range" type="range" min="25" max="250" step="5" value="100">
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Button Size</b><small id="set-btnsize-val">100%</small></div>
+          <input id="set-btnsize" class="px-range" type="range" min="70" max="140" step="5" value="100">
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Button Opacity</b><small id="set-btnopacity-val">85%</small></div>
+          <input id="set-btnopacity" class="px-range" type="range" min="30" max="100" step="5" value="85">
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Left-Handed Layout</b><small>Swaps the D-pad and look area</small></div>
+          <button class="px-switch" id="set-lefthanded" data-toggle="leftHanded" type="button" role="switch" aria-checked="false"><span class="sw-knob"></span><span class="sw-text">OFF</span></button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Touch Action</b><small>Tap and hold behavior on the world</small></div>
+          <div class="seg" role="group" aria-label="Touch action">
+            <button class="seg-btn" data-setting="touchAction" data-value="tapPlace" type="button">TAP PLACE / HOLD BREAK</button>
+            <button class="seg-btn" data-setting="touchAction" data-value="tapBreak" type="button">TAP BREAK / HOLD PLACE</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Touch Controls</b><small id="ctrl-touch-hint">Auto: touch controls when a touch screen is detected</small></div>
+          <div class="seg" role="group" aria-label="Touch controls mode">
+            <button class="seg-btn" data-setting="touchControls" data-value="auto" type="button">AUTO</button>
+            <button class="seg-btn" data-setting="touchControls" data-value="on" type="button">ON</button>
+            <button class="seg-btn" data-setting="touchControls" data-value="off" type="button">OFF</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Enchantment Glint</b><small>Cosmetic glow on enchanted items</small></div>
+          <button class="px-switch on" id="set-glint" data-toggle="glint" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div id="ctrl-touch-active" class="set-touch-active" hidden></div>
+        <div class="set-group-title">KEYBINDS <span class="set-hint">TAP A KEY, THEN PRESS THE NEW BIND</span></div>
+        <div class="bind-list">
+          <div class="bind-row"><span>Move Forward</span><button class="bind-btn" data-bind="forward" type="button"><span class="bind-val">W</span></button></div>
+          <div class="bind-row"><span>Strafe Left</span><button class="bind-btn" data-bind="left" type="button"><span class="bind-val">A</span></button></div>
+          <div class="bind-row"><span>Move Back</span><button class="bind-btn" data-bind="back" type="button"><span class="bind-val">S</span></button></div>
+          <div class="bind-row"><span>Strafe Right</span><button class="bind-btn" data-bind="right" type="button"><span class="bind-val">D</span></button></div>
+          <div class="bind-row"><span>Jump / Fly Up</span><button class="bind-btn" data-bind="jump" type="button"><span class="bind-val">SPACE</span></button></div>
+          <div class="bind-row"><span>Sneak / Fly Down</span><button class="bind-btn" data-bind="crouch" type="button"><span class="bind-val">SHIFT</span></button></div>
+          <div class="bind-row"><span>Sprint</span><button class="bind-btn" data-bind="sprint" type="button"><span class="bind-val">CTRL</span></button></div>
+          <div class="bind-row"><span>Inventory</span><button class="bind-btn" data-bind="inventory" type="button"><span class="bind-val">E</span></button></div>
+          <div class="bind-row"><span>Drop Item</span><button class="bind-btn" data-bind="drop" type="button"><span class="bind-val">Q</span></button></div>
+          <div class="bind-row"><span>First / Third Person</span><button class="bind-btn" data-bind="view" type="button"><span class="bind-val">F5</span></button></div>
+          <div class="bind-row"><span>Toggle Mouse Look</span><button class="bind-btn" data-bind="mouseLook" type="button"><span class="bind-val">M</span></button></div>
+          <div class="bind-row"><span>Swap Offhand</span><button class="bind-btn" data-bind="offhand" type="button"><span class="bind-val">F</span></button></div>
+          <div class="bind-row"><span>Open Chat</span><button class="bind-btn" data-bind="chat" type="button"><span class="bind-val">T</span></button></div>
+          <div class="bind-row"><span>Toggle HUD Stats (F3)</span><button class="bind-btn" data-bind="hudStats" type="button"><span class="bind-val">F3</span></button></div>
+        </div>
+        <div class="set-hint">Mouse: click the world to lock the cursor, Esc frees it. Hold left click to break; right click places or interacts (hold with a shield to block); middle click picks a block. Arrow keys also turn the view. Space double-tap flies in creative only.</div>
+      </section>
+
+      <section class="tab-panel" data-panel="hud">
+        <div class="set-group-title">AUDIO</div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Master Volume</b><small id="set-master-val">100%</small></div>
+          <input id="set-master" class="px-range" type="range" min="0" max="100" step="5" value="100">
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Sound Volume</b><small id="set-sfx-val">100%</small></div>
+          <input id="set-sfx" class="px-range" type="range" min="0" max="100" step="5" value="100">
+        </div>
+        <div class="set-row set-col">
+          <div class="set-label"><b>Music Volume</b><small id="set-music-val">35%</small></div>
+          <input id="set-music" class="px-range" type="range" min="0" max="100" step="5" value="35">
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Sound</b><small>All game audio</small></div>
+          <button class="px-switch on" id="set-sound" data-toggle="sound" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div class="set-group-title">HUD</div>
+        <div class="set-row">
+          <div class="set-label"><b>Show Coordinates (XYZ)</b><small>Inside the status pill</small></div>
+          <button class="px-switch on" id="set-coords" data-toggle="showCoords" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Show FPS</b><small>Inside the status pill</small></div>
+          <button class="px-switch on" id="set-fps" data-toggle="showFps" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Show HUD Stats</b><small>Top-left status pill (F3)</small></div>
+          <button class="px-switch on" id="set-debug" data-toggle="showDebug" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Show Key Hints</b><small>Faint bind list at the side of the screen (desktop only)</small></div>
+          <button class="px-switch on" id="set-keyhints" data-toggle="showKeyHints" type="button" role="switch" aria-checked="true"><span class="sw-knob"></span><span class="sw-text">ON</span></button>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Crosshair Style</b><small>Center aim marker</small></div>
+          <div class="seg" role="group" aria-label="Crosshair style">
+            <button class="seg-btn" data-setting="crosshairStyle" data-value="plus" type="button">PLUS</button>
+            <button class="seg-btn" data-setting="crosshairStyle" data-value="cross" type="button">OPEN</button>
+            <button class="seg-btn" data-setting="crosshairStyle" data-value="dot" type="button">DOT</button>
+          </div>
+        </div>
+        <div class="set-row">
+          <div class="set-label"><b>Crosshair Size</b><small>1px arms with dark outline</small></div>
+          <div class="seg" role="group" aria-label="Crosshair size">
+            <button class="seg-btn" data-setting="crosshairSize" data-value="1" type="button">S</button>
+            <button class="seg-btn" data-setting="crosshairSize" data-value="2" type="button">M</button>
+            <button class="seg-btn" data-setting="crosshairSize" data-value="3" type="button">L</button>
+          </div>
+        </div>
+      </section>
+    </div>
+    <div class="drawer-foot"><span>Settings save automatically to this device.</span></div>
+  </div>
+</div>
+
+<div id="hud">
+  <div id="topbar">
+    <button id="btn-chat" class="hud-ico-btn" type="button" aria-label="Chat" title="Chat (C)"><img class="ico px-ico" data-ico="i-chat" alt="" aria-hidden="true"><span class="hud-key" id="hint-chat">C</span></button>
+    <button id="btn-bag" class="hud-ico-btn" type="button" aria-label="Inventory" title="Inventory (E)"><img class="ico px-ico" data-ico="i-pack" alt="" aria-hidden="true"></button>
+    <button id="btn-clan" class="hud-ico-btn" type="button" aria-label="Manage clan" title="Manage clan (G)"><img class="ico px-ico" data-ico="i-clan" alt="" aria-hidden="true"><span class="hud-key">G</span></button>
+    <button id="btn-view" class="hud-ico-btn hud-ico-text" type="button" aria-label="Switch camera view (V)" title="Switch camera view (V)"><img class="ico px-ico" data-ico="i-eye" alt="" aria-hidden="true"><span id="view-label">1ST</span></button>
+    <button id="btn-debug" class="hud-ico-btn" type="button" aria-label="HUD stats (F3)" title="Toggle HUD stats (F3)"><img class="ico px-ico" data-ico="i-stats" alt="" aria-hidden="true"><span class="hud-key" id="hint-stats">F3</span></button>
+    <button id="btn-pause" class="hud-ico-btn" type="button" aria-label="Pause" title="Pause (Esc)"><img class="ico px-ico" data-ico="i-pause" alt="" aria-hidden="true"></button>
+  </div>
+
+  <div id="debug" class="status-pill">
+    <div class="pill-main">
+      <img class="pill-ico px-ico" data-ico="i-cube" alt="" aria-hidden="true">
+      <span id="fps">60 FPS</span>
+      <span class="pill-sep" id="pill-sep-coords"></span>
+      <span id="coords">XYZ 0.0 / 0.0 / 0.0</span>
+      <span class="pill-sep"></span>
+      <span id="res-badge" class="pill-res">32px</span>
+    </div>
+    <div class="pill-more">
+      <span id="chunk">Chunk: 0, 0</span>
+      <span id="chunks">Chunks: 0</span>
+      <span id="target">Target: -</span>
+      <span id="view-mode">View: 1st person</span>
+      <span id="perf-ms">Frame: 0.0 ms</span>
+      <span id="perf-queue">Chunk queue: 0</span>
+      <span id="perf-entities">Entities: 0</span>
+      <span id="perf-mem">Mem: n/a</span>
+    </div>
+  </div>
+
+  <div id="crosshair" data-style="plus" data-size="2" aria-hidden="true"></div>
+  <div id="keyhints" title="Click to hide key hints"></div>
+  <div id="lock-hint" aria-live="off"></div>
+  <div id="attack-meter" class="hidden"><div id="attack-fill"></div></div>
+  <div id="target-bar" class="hidden">
+    <div id="target-name">Training Dummy</div>
+    <div class="tbar"><div id="target-fill"></div></div>
+  </div>
+  <div id="hurt-flash" aria-hidden="true"></div>
+  <div id="round-timer" class="hud-chip hidden"><span id="round-timer-label">ROUND</span> <b id="round-timer-value">5:00</b></div>
+  <div id="combo-chip" class="hud-chip hidden">COMBO <b id="combo-count">0</b></div>
+  <div id="event-banner" class="hidden"><b id="event-title">EVENT</b><span id="event-text"></span></div>
+
+  <div id="move-controls">
+    <div id="mobile-controls">
+      <div id="joystick" aria-label="Movement joystick">
+        <span class="joy-tick n"></span><span class="joy-tick s"></span><span class="joy-tick w"></span><span class="joy-tick e"></span>
+        <div id="joystick-knob"></div>
+      </div>
+      <div id="dpad" class="mc-dpad" hidden aria-hidden="true">
+        <button id="btn-dpad-fwd" class="mc-dir mc-up" type="button" aria-label="Move forward"><span class="dpad-arrow up"></span></button>
+        <button id="btn-dpad-left" class="mc-dir mc-left" type="button" aria-label="Strafe left"><span class="dpad-arrow left"></span></button>
+        <button id="btn-dpad-right" class="mc-dir mc-right" type="button" aria-label="Strafe right"><span class="dpad-arrow right"></span></button>
+        <button id="btn-dpad-back" class="mc-dir mc-down" type="button" aria-label="Move back"><span class="dpad-arrow down"></span></button>
+      </div>
+    </div>
+    <div id="right-actions">
+      <button id="btn-sneak" class="touch-btn" type="button"><span>SNEAK</span></button>
+      <button id="btn-jump" class="mc-jump" type="button" aria-label="Jump"><span>JUMP</span></button>
+    </div>
+  </div>
+
+  <div id="touch-actions" aria-label="Touch actions">
+    <button id="btn-touch-mine" class="touch-btn ta-btn" type="button" title="Hold to mine">MINE</button>
+    <button id="btn-touch-place" class="touch-btn ta-btn" type="button" title="Place block or use">PLACE</button>
+    <button id="btn-touch-offhand" class="touch-btn ta-btn" type="button" title="Swap selected item with offhand">OFFHAND</button>
+    <button id="btn-touch-block" class="touch-btn ta-btn hidden" type="button" title="Hold to raise shield">SHIELD</button>
+  </div>
+
+  <!-- Legacy action row kept hidden so old HUD bindings stay valid. Touch uses tap / long-press. -->
+  <div id="actions" hidden aria-hidden="true">
+    <button id="btn-break" type="button" class="act-break" title="Hold to mine"><img class="ico px-ico" data-ico="i-break" alt="" aria-hidden="true"><span>BREAK</span></button>
+    <button id="btn-place" type="button" class="act-place"><img class="ico px-ico" data-ico="i-place" alt="" aria-hidden="true"><span>PLACE</span></button>
+    <button id="btn-attack" type="button" title="Hit, or hold to draw a bow (R / left-click)"><img class="ico px-ico" data-ico="i-attack" alt="" aria-hidden="true"><span class="act-label" id="attack-label">ATTACK</span></button>
+    <button id="btn-drop" type="button" title="Drop one item from the held slot (Q)"><img class="ico px-ico" data-ico="i-drop" alt="" aria-hidden="true"><span>DROP</span></button>
+    <button id="btn-use" type="button" class="hidden" title="Open the block you look at (E)"><img class="ico px-ico" data-ico="i-use" alt="" aria-hidden="true"><span class="act-label" id="use-label">USE</span></button>
+    <button id="btn-eat" type="button" class="hidden" title="Eat the held food (F)"><img class="ico px-ico" data-ico="i-eat" alt="" aria-hidden="true"><span>EAT</span></button>
+    <button id="btn-block" type="button" class="hidden" title="Hold to raise the shield (right-click)"><img class="ico px-ico" data-ico="i-block" alt="" aria-hidden="true"><span>BLOCK</span></button>
+  </div>
+  <div id="legacy-joystick" hidden aria-hidden="true"></div>
+  <!-- Hidden legacy touch-customizer nodes kept so old wiring stays valid; new settings replace them. -->
+  <div id="legacy-customize" hidden aria-hidden="true">
+    <button id="ctrl-customize" type="button"></button>
+    <div id="mobile-customize-panel">
+      <input id="ml-pad-scale" type="range"><input id="ml-pad-opacity" type="range">
+      <input id="ml-sneak-scale" type="range"><input id="ml-sneak-opacity" type="range">
+      <input id="ml-jump-scale" type="range"><input id="ml-jump-opacity" type="range">
+      <span id="ml-pad-scale-val"></span><span id="ml-pad-opacity-val"></span>
+      <span id="ml-sneak-scale-val"></span><span id="ml-sneak-opacity-val"></span>
+      <span id="ml-jump-scale-val"></span><span id="ml-jump-opacity-val"></span>
+      <button id="ml-reset" type="button"></button>
+    </div>
+  </div>
+
+  <div id="held-block" class="hidden-item" aria-hidden="true"></div>
+
+  <div id="bottom">
+    <div id="effects" class="hidden">
+      <span id="effect-speed" class="effect-chip speed hidden">Speed <b id="effect-speed-time">0s</b></span>
+      <span id="effect-strength" class="effect-chip strength hidden">Strength <b id="effect-strength-time">0s</b></span>
+    </div>
+    <div id="vitals">
+      <div class="vcol left">
+        <div id="armor-bar-root" class="icons armor">
+          <div id="armor-bar-full" class="armor-segment"></div>
+          <div id="armor-bar-half" class="armor-segment"></div>
+          <div id="armor-bar-empty" class="armor-segment"></div>
+        </div>
+        <div id="armor" class="icons armor"></div>
+        <div id="hearts" class="icons hearts"></div>
+      </div>
+      <div class="vcol right">
+        <div id="air" class="icons air"></div>
+        <div id="hunger" class="icons hunger"></div>
+      </div>
+    </div>
+    <div id="xp">
+      <div id="xp-level">0</div>
+      <div id="xp-bar"><div id="xp-fill"></div></div>
+    </div>
+    <div id="hotbar-wrap">
+      <button id="offhand-slot" class="slot offhand-slot empty" type="button" aria-label="Offhand slot" title="Offhand slot (F)"></button>
+      <div id="hotbar"></div>
+      <button id="inv-btn" class="slot inv-slot" type="button" aria-label="Inventory"><img class="ico px-ico" data-ico="i-pack" alt="" aria-hidden="true"></button>
+    </div>
+    <div id="item-label">Empty</div>
+  </div>
+
+  <div id="clan-badge" class="clan-badge hidden" aria-live="polite"><span class="clan-tag">[CLAN]</span><span id="clan-badge-name"></span></div>
+  <div id="chatbar">
+    <button class="px-btn px-btn-sm chat-mode" id="chat-mode-btn" type="button" title="Chat channel">GLOBAL</button>
+    <input id="chat-input" type="text" maxlength="120" placeholder="Type a message or command..." autocomplete="off">
+    <button class="px-btn px-btn-sm" id="chat-send" type="button">SEND</button>
+  </div>
+  <div id="chatlog"></div>
+  <div id="mp-nametags" aria-hidden="true"></div>
+  <div id="player-list" class="player-list hidden" aria-label="Players online"></div>
+
+  <div id="pause" class="modal pause-modal">
+    <div class="px-panel pause-panel">
+      <div class="pause-head">
+        <span class="px-kicker">GAME MENU</span>
+        <h1>PAUSED</h1>
+      </div>
+      <div class="px-rule"><span></span></div>
+      <div class="pause-stack">
+        <button class="px-btn px-btn-primary" id="pause-resume" type="button"><img class="ico px-ico" data-ico="i-play" alt="" aria-hidden="true"><span>BACK TO GAME</span></button>
+        <button class="px-btn" id="pause-settings" type="button"><img class="ico px-ico" data-ico="i-sliders" alt="" aria-hidden="true"><span>SETTINGS</span></button>
+        <button class="px-btn" id="pause-profile" type="button"><img class="ico px-ico" data-ico="i-stats" alt="" aria-hidden="true"><span>PROFILE &amp; QUESTS</span></button>
+        <button class="px-btn" id="pause-clan" type="button"><img class="ico px-ico" data-ico="i-clan" alt="" aria-hidden="true"><span>CLAN</span><span class="px-btn-hint">G</span></button>
+        <button class="px-btn" id="pause-mp" type="button"><img class="ico px-ico" data-ico="i-world" alt="" aria-hidden="true"><span>MULTIPLAYER</span><span class="px-btn-hint" id="pause-mp-hint">OFFLINE</span></button>
+        <button class="px-btn" id="pause-help" type="button"><img class="ico px-ico" data-ico="i-help" alt="" aria-hidden="true"><span>HOW TO PLAY</span></button>
+        <button class="px-btn" id="pause-debug" type="button"><img class="ico px-ico" data-ico="i-stats" alt="" aria-hidden="true"><span>TOGGLE HUD STATS</span></button>
+        <button class="px-btn px-btn-danger" id="pause-quit" type="button"><img class="ico px-ico" data-ico="i-world" alt="" aria-hidden="true"><span>SAVE AND QUIT TO TITLE</span></button>
+      </div>
+      <div class="pause-foot"><span id="pause-difficulty">Difficulty: Normal</span> · WORLD SAVES AUTOMATICALLY</div>
+    </div>
+  </div>
+
+  <div id="inventory" class="modal">
+    <div class="panel">
+      <div class="inv-head">
+        <h1 id="inv-title">INVENTORY</h1>
+        <div class="inv-head-btns">
+          <button class="px-btn px-btn-sm inv-drop" id="inv-drop-btn" type="button" title="Drop the picked stack, or one held item">Drop</button>
+          <button class="px-btn px-btn-sm inv-creative" id="inv-creative-btn" type="button" title="Open the Creative menu">Creative</button>
+          <button class="px-icon-btn inv-close" id="inv-close" type="button" aria-label="Close inventory"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+        </div>
+      </div>
+      <div class="craft-row" id="craft-row">
+        <div class="craft-grid" id="craft-grid"></div>
+        <div class="craft-arrow">&#10132;</div>
+        <button class="slot" id="craft-out" type="button" title="Put a recipe in the grid" disabled></button>
+        <div class="armor-col">
+          <div class="inv-label">Armor</div>
+          <div class="inv-armor" id="inv-armor"></div>
+        </div>
+      </div>
+      <div class="furnace-row hidden" id="furnace-row">
+        <div class="furnace-col">
+          <button class="slot" id="furnace-in" type="button" title="Input"></button>
+          <div class="furnace-cap">Input</div>
+          <button class="slot" id="furnace-fuel" type="button" title="Fuel"></button>
+          <div class="furnace-cap">Fuel</div>
+        </div>
+        <div class="furnace-mid">
+          <div class="furnace-bar" title="Smelting progress"><div id="furnace-fill"></div></div>
+          <div class="furnace-cap">Smelting</div>
+        </div>
+        <div class="furnace-col">
+          <button class="slot" id="furnace-out" type="button" title="Output"></button>
+          <div class="furnace-cap">Output</div>
+        </div>
+      </div>
+      <p class="craft-note" id="craft-note">2&times;2 crafting: tap an item, then tap a grid cell. Tap the result to craft.</p>
+      <div class="inv-label">Storage</div>
+      <div class="inv-grid" id="inv-grid"></div>
+      <div class="inv-label">Hotbar</div>
+      <div class="inv-grid" id="inv-hotbar"></div>
+      <div class="inv-msg" id="inv-msg" role="status"></div>
+      <p class="note">Tap an item, then tap another slot to move or swap it.</p>
+    </div>
+  </div>
+
+  <div id="creative" class="modal">
+    <div class="panel creative-panel">
+      <div class="inv-head">
+        <h1>CREATIVE MENU</h1>
+        <button class="px-icon-btn inv-close" id="creative-close" type="button" aria-label="Close creative menu"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+      </div>
+      <input id="creative-search" class="mc-input creative-search" type="search" placeholder="Search items..." autocomplete="off" aria-label="Search creative items">
+      <div class="creative-tabs" id="creative-tabs" role="tablist" aria-label="Creative categories"></div>
+      <div class="creative-sec-label">Recently Used</div>
+      <div class="creative-grid creative-recent" id="creative-recent"></div>
+      <div class="creative-sec-label" id="creative-cat-label">Building Blocks</div>
+      <div class="creative-grid" id="creative-grid"></div>
+      <div class="inv-msg" id="creative-msg" role="status"></div>
+      <p class="note">Tap an item to add a full stack to your inventory. Search works on desktop and mobile.</p>
+    </div>
+  </div>
+
+  <div id="enchanting" class="modal">
+    <div class="panel ench-panel">
+      <div class="inv-head">
+        <h1>ENCHANTING TABLE</h1>
+        <button class="px-icon-btn inv-close" id="ench-close" type="button" aria-label="Close enchanting table"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+      </div>
+      <div class="ench-top">
+        <button class="slot ench-slot" id="ench-item-slot" type="button" title="Place an item"></button>
+        <div class="ench-info">
+          <div class="ench-item-name" id="ench-item-name">Place a tool, weapon or armor piece</div>
+          <div class="ench-current" id="ench-current"></div>
+          <div class="ench-level">Your level: <b id="ench-level">0</b></div>
+        </div>
+      </div>
+      <div class="ench-hint">Tap an inventory or hotbar item below to place it. Pick one of the three offers. Cost is paid in XP levels.</div>
+      <div class="ench-offers" id="ench-offers"></div>
+      <div class="inv-msg" id="ench-msg" role="status"></div>
+      <div class="inv-label">Inventory</div>
+      <div class="inv-grid" id="ench-inv-grid"></div>
+      <p class="note">Enchantments: max 3 per item. Silk Touch and Fortune cannot combine. Costs and caps are in the balance config.</p>
+    </div>
+  </div>
+
+  <div id="profile" class="modal">
+    <div class="panel profile-panel">
+      <div class="inv-head">
+        <h1>PROFILE &amp; QUESTS</h1>
+        <button class="px-icon-btn inv-close" id="profile-close" type="button" aria-label="Close profile"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+      </div>
+      <div class="profile-top">
+        <div class="profile-level">ACCOUNT LEVEL <b id="profile-level">1</b></div>
+        <div class="profile-xp"><div id="profile-xp-fill"></div></div>
+        <div class="profile-streak">Login streak: <b id="profile-streak">1</b> day(s) · Title: <b id="profile-title">Newcomer</b></div>
+      </div>
+      <div class="profile-cols">
+        <div>
+          <div class="inv-label">Daily Challenges</div>
+          <div id="daily-list" class="quest-list"></div>
+          <div class="inv-label">Short Quests</div>
+          <div id="quest-list" class="quest-list"></div>
+        </div>
+        <div>
+          <div class="inv-label">Achievements</div>
+          <div id="ach-list" class="quest-list"></div>
+          <div class="inv-label">Cosmetic Unlocks (variety only, never power)</div>
+          <div id="unlock-list" class="quest-list"></div>
+        </div>
+      </div>
+      <div class="inv-msg" id="profile-msg" role="status"></div>
+      <p class="note">Rewards are cosmetic titles, trails, palettes and emotes, plus small resource bundles. Missing a day never makes you weaker.</p>
+    </div>
+  </div>
+
+  <div id="clan" class="modal">
+    <div class="panel clan-panel">
+      <div class="inv-head">
+        <h1>MANAGE CLAN</h1>
+        <button class="px-icon-btn inv-close" id="clan-close" type="button" aria-label="Close clan panel"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+      </div>
+      <div id="clan-create-view">
+        <p class="clan-lead">Create a clan for you and your friends, like a Tribe in Bloxd. Members get a green <b>[CLAN]</b> tag and a private clan chat.</p>
+        <div class="clan-cost">
+          <span class="clan-cost-item"><span id="clan-cost-icon" class="clan-cost-ico"></span><b>2 IRON INGOTS</b></span>
+          <span class="clan-cost-have" id="clan-have"></span>
+        </div>
+        <label class="clan-label" for="clan-name">CLAN NAME</label>
+        <input id="clan-name" class="mc-input clan-name-input" type="text" maxlength="20" placeholder="3-20 letters, numbers, spaces, _ or -" autocomplete="off">
+        <button class="px-btn px-btn-primary clan-create-btn" id="clan-create" type="button"><img class="ico px-ico" data-ico="i-clan" alt="" aria-hidden="true"><span id="clan-create-label">CREATE CLAN (2 IRON INGOTS)</span></button>
+        <p class="clan-rules">Cost: 2 Iron Ingots from your inventory, even in Creative. Smelt Iron Ore, or take Iron Ingots from the Creative menu (E). One clan per player. Up to 25 members.</p>
+      </div>
+      <div id="clan-view" class="hidden">
+        <div class="clan-banner">
+          <span class="clan-tag">[CLAN]</span>
+          <b id="clan-title">CLAN NAME</b>
+          <span class="clan-role" id="clan-my-role">LEADER</span>
+        </div>
+        <div class="clan-meta"><span id="clan-count">1 / 25 members</span><span>&middot;</span><span>Owner: <span id="clan-owner">You</span></span><span id="clan-mode-note" class="clan-mode-note">OFFLINE</span></div>
+        <div class="inv-label">Members</div>
+        <div id="clan-members" class="clan-members"></div>
+        <div id="clan-invite-section" class="hidden">
+          <div class="inv-label">Invite Players</div>
+          <div id="clan-invite-list" class="clan-invite-list"></div>
+        </div>
+        <div class="inv-label">Clan Settings</div>
+        <div class="clan-actions">
+          <button class="px-btn px-btn-sm" id="clan-pvp" type="button">MEMBERS PVP: OFF</button>
+          <button class="px-btn px-btn-sm px-btn-danger" id="clan-leave" type="button"><img class="ico px-ico" data-ico="i-trash" alt="" aria-hidden="true"><span id="clan-leave-label">DISBAND CLAN</span></button>
+        </div>
+        <p class="clan-hint" id="clan-hint">Press <b>TAB</b> while typing in chat to switch between Global chat and Clan chat. Clan chat lines are green and show a <b>[CLAN]</b> tag.</p>
+      </div>
+      <div class="inv-msg" id="clan-msg" role="status"></div>
+      <p class="note">Clans save on this device and work offline. When connected, the same clan works online with invites, member lists and clan chat.</p>
+    </div>
+  </div>
+
+  <div id="mp" class="modal">
+    <div class="panel clan-panel mp-panel">
+      <div class="inv-head">
+        <h1>MULTIPLAYER</h1>
+        <button class="px-icon-btn inv-close" id="mp-close" type="button" aria-label="Close multiplayer panel"><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"></button>
+      </div>
+      <p class="clan-lead">Join a relay server to play with friends. You see their player, name tag, block changes and chat. Clans work online with invites and clan chat. Without a server, the game and your local clans still work offline.</p>
+      <label class="clan-label" for="mp-url">SERVER ADDRESS</label>
+      <input id="mp-url" class="mc-input clan-name-input" type="text" placeholder="ws://127.0.0.1:4174" autocomplete="off" spellcheck="false">
+      <label class="clan-label" for="mp-name">YOUR PLAYER NAME</label>
+      <input id="mp-name" class="mc-input clan-name-input" type="text" maxlength="16" placeholder="Player" autocomplete="off" spellcheck="false">
+      <div class="mp-actions">
+        <button class="px-btn px-btn-primary" id="mp-connect" type="button"><img class="ico px-ico" data-ico="i-play" alt="" aria-hidden="true"><span>CONNECT</span></button>
+        <button class="px-btn px-btn-danger" id="mp-disconnect" type="button" disabled><img class="ico px-ico" data-ico="i-close" alt="" aria-hidden="true"><span>DISCONNECT</span></button>
+      </div>
+      <div class="inv-msg" id="mp-status" role="status"></div>
+      <p class="note">Run <b>node server/multiplayer.cjs</b> to serve the game and relay at http://localhost:4174. For internet play, host it on a public server (see <b>HOSTING.md</b>) and open the https:// address shown. All players should use the same world seed and mode so the terrain matches.</p>
+    </div>
+  </div>
+
+  <div id="clan-invite" class="modal">
+    <div class="panel clan-invite-panel">
+      <div class="inv-head"><h1>CLAN INVITE</h1></div>
+      <p id="clan-invite-text" class="clan-lead"></p>
+      <div class="clan-invite-actions">
+        <button class="px-btn px-btn-primary clan-invite-btn" id="clan-invite-accept" type="button"><span>ACCEPT (Y)</span></button>
+        <button class="px-btn px-btn-danger clan-invite-btn" id="clan-invite-decline" type="button"><span>DECLINE (X)</span></button>
+      </div>
+      <p class="note">You can join one clan at a time.</p>
+    </div>
+  </div>
+</div>
+
+<div id="world-loading" class="hidden" aria-live="polite">
+  <div class="world-loading-box">
+    <div class="world-loading-title">LOADING WORLD</div>
+    <div class="world-loading-bar"><div id="world-loading-fill"></div></div>
+    <div id="world-loading-note">Building terrain...</div>
+    <button class="px-btn px-btn-sm px-btn-danger world-loading-close hidden" id="world-loading-close" type="button"><span>CLOSE LOADING</span></button>
+  </div>
+</div>
+
+</body>
+</html>

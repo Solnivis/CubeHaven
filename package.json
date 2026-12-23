@@ -1,0 +1,23 @@
+{
+  "name": "cubehaven-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server/multiplayer.cjs",
+    "multiplayer": "node server/multiplayer.cjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "7.6.11",
+    "@capacitor/core": "7.6.11",
+    "ws": "^8.23.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "typescript": "^5.7.2",
+    "vite": "^6.3.5"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

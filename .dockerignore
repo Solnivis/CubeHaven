@@ -1,0 +1,16 @@
+node_modules
+.git
+android
+engine
+src
+target
+tools
+docs
+cubehaven_backup
+deploy
+*.md
+debug-*.cjs
+phone-check-*.cjs
+capacitor.config.ts
+tsconfig.json
+vite.config.ts

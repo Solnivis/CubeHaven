@@ -1,0 +1,18 @@
+# Render Blueprint: free Node web service for the VoltRealm game + relay.
+# The repository root must contain this file and the built dist/ folder
+# (use the output of `npm run pack:deploy`). See HOSTING.md.
+services:
+  - type: web
+    name: voltrealm
+    runtime: node
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 20.19.2
+      - key: MAX_PLAYERS
+        value: "16"
