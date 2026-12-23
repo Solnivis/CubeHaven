@@ -91,7 +91,7 @@ sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 80 -j ACCEPT
 sudo iptables -I INPUT 6 -m state --state NEW -p tcp --dport 443 -j ACCEPT
 sudo iptables -I INPUT 6 -m state --state NEW -p udp --dport 443 -j ACCEPT
 sudo apt-get update
-sudo apt-get install -y iptables-persistent
+sudo DEBIAN_FRONTEND=noninteractive apt-get install -y iptables-persistent
 sudo netfilter-persistent save
 ```
 
@@ -175,7 +175,7 @@ curl -sS http://<SERVER_IP>/health
 node tools/smoke-test.mjs http://<SERVER_IP>
 ```
 
-The smoke test checks the health endpoint, the game page, the JS, CSS, and WASM files, two players seeing each other, global chat, a temporary clan (create, invite, accept, clan chat, disband), and that both test players leave and the clan is removed. It sends no block edits, so it does not leave changes on the server. It should end with `all checks passed`.
+The smoke test checks the health endpoint, the game page, the JS, CSS, and WASM files, two players seeing each other, global chat, a temporary clan (create, invite, accept, clan chat, disband), and that both test players leave and the clan is removed. It sends no block edits, so it does not leave changes on the server. It should end with `18/18 checks passed`.
 
 You can also run it from the VM without installing Node:
 
@@ -188,7 +188,7 @@ docker run --rm --network host -v "$PWD/tools/smoke-test.mjs:/smoke-test.mjs:ro"
 
 1. On a phone with Wi-Fi off (mobile data) and on a computer, open `http://<SERVER_IP>/`. Both must load through the internet.
 2. On both, create or pick a world with the **same seed and game mode** (for example Creative, seed `42`).
-3. On both, press **Esc** (or the pause button), press **MULTIPLAYER**, and check that **SERVER ADDRESS** shows `ws://<SERVER_IP>`. Enter a player name and press **CONNECT**.
+3. On both, press **Esc** (or the pause button), press **MULTIPLAYER**, and check that **SERVER ADDRESS** shows `ws://<SERVER_IP>`. If the field shows another saved address, replace it with `ws://<SERVER_IP>`. Enter a player name and press **CONNECT**.
 4. Check that each player sees the other player, name tag, and player list.
 5. Break and place a block on one side. It must appear on the other side.
 6. Send a global chat message.
@@ -236,7 +236,7 @@ node tools/smoke-test.mjs https://play.example.com
 
 `http://play.example.com` should redirect to `https://play.example.com` by itself.
 
-5. Open `https://play.example.com` on two devices on different networks (phone on mobile data, computer on Wi-Fi). Press pause, then **MULTIPLAYER**. The **SERVER ADDRESS** field must now show `wss://play.example.com`. Run the same manual checks as in step 5b.
+5. Open `https://play.example.com` on two devices on different networks (phone on mobile data, computer on Wi-Fi). Press pause, then **MULTIPLAYER**. The **SERVER ADDRESS** field must show `wss://play.example.com`; if it shows an old saved address, replace it. Run the same manual checks as in step 5b.
 
 For an `is-a.dev` name, open a pull request in the `is-a-dev/register` repository that sets an `A` record to `<SERVER_IP>` (or a `CNAME` if you use one) and wait for a maintainer to merge it.
 
