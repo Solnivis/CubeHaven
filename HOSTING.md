@@ -112,7 +112,7 @@ git push -u origin deploy
 - Health check: `https://voltrealm.onrender.com/health`
 - Render service: `voltrealm` (ID `srv-dclpsluk1f9s738mach0`), Free plan, Frankfurt
 - Source: `https://github.com/Solnivis/CubeHaven`, branch `deploy`. Render does not use `main`.
-- Settings: runtime Node, `NODE_VERSION=20.19.2`, `MAX_PLAYERS=16`, build command `npm ci --omit=dev`, start command `npm start`, health check path `/health`, auto-deploy on.
+- Settings: runtime Node, `NODE_VERSION=20.19.2`, `MAX_PLAYERS=16`, build command `npm ci --omit=dev`, start command `npm start`, health check path `/health`.
 
 To publish an update to this live service:
 
@@ -124,7 +124,13 @@ git commit -m "Update VoltRealm server"
 git push
 ```
 
-Render rebuilds and restarts `voltrealm` from the `deploy` branch after each push. Open the health URL and confirm `"ok":true`. A restart clears the edits and clans that the server keeps in memory.
+This service was created from the public repository URL, so a push does not start a deploy by itself. After you push, start the deploy from the Render Dashboard (**Manual Deploy > Deploy latest commit**) or with the Render CLI (install guide: `https://render.com/docs/cli`):
+
+```bash
+render deploys create srv-dclpsluk1f9s738mach0 --confirm --wait
+```
+
+Then open the health URL and confirm `"ok":true`. A restart clears the edits and clans that the server keeps in memory.
 
 If you prefer to make the service by hand in the Render dashboard:
 
@@ -146,7 +152,7 @@ Notes:
 - The free workspace has 750 instance hours per month. One service that never sleeps uses about 720-744 hours.
 - Free instances have 0.1 CPU and 512 MB RAM. `render.yaml` sets `MAX_PLAYERS=16` for that reason. You can raise it up to `64` in `render.yaml` (or in the dashboard) if you accept more lag or use a paid instance. A paid instance or a VPS handles larger groups.
 - Render restarts free services without warning, which clears server edits and clans. This is normal.
-- Every `git push` to the linked branch deploys again.
+- When you connect the repository through the Render Dashboard (Option B above), every `git push` to the linked branch deploys again. The live service below was created from a public repository URL, so it needs the extra deploy command shown below.
 - To update later: run `npm run build && npm run pack:deploy`, then commit and push the bundle from `deploy/`:
 
 ```bash
