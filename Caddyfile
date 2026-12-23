@@ -1,0 +1,8 @@
+# Caddy site for the VoltRealm game and relay.
+# The site address comes from the DOMAIN variable in .env (see compose.yaml).
+# A real hostname gets a free HTTPS certificate automatically; ":80" serves
+# plain HTTP for a first test with a public IP address.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy app:4174
+}

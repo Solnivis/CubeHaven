@@ -1,0 +1,53 @@
+# VoltRealm game + relay behind Caddy. Use on an Oracle Cloud Always Free VM
+# or any Linux server with Docker. See ORACLE.md for the full steps.
+#   1. cp .env.example .env  and edit DOMAIN / MAX_PLAYERS
+#   2. docker compose up -d --build
+name: voltrealm
+
+services:
+  app:
+    build: .
+    image: voltrealm-app:latest
+    restart: unless-stopped
+    environment:
+      PORT: "4174"
+      MAX_PLAYERS: "${MAX_PLAYERS:-32}"
+    expose:
+      - "4174"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:' + (process.env.PORT || 4174) + '/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 10s
+    security_opt:
+      - no-new-privileges:true
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      # A real hostname (play.example.com) gets automatic HTTPS.
+      # Use ":80" to test with http://<server-ip> before you have a domain.
+      DOMAIN: "${DOMAIN:?Copy .env.example to .env and set DOMAIN. Use :80 for a plain HTTP test.}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    security_opt:
+      - no-new-privileges:true
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -26,8 +26,11 @@ npm run pack:deploy
 - `server/multiplayer.cjs` - static file server + WebSocket relay + clan logic
 - `package.json`, `package-lock.json` - production dependencies (`ws`)
 - `Dockerfile`, `.dockerignore` - container image for hosts that build Docker
+- `compose.yaml`, `Caddyfile`, `.env.example` - Docker Compose stack with Caddy (HTTPS + WebSocket proxy)
+- `tools/smoke-test.mjs` - pre-cutover test for page, files, relay, chat, and clans
 - `render.yaml` - Render Blueprint
 - `HOSTING.md` - this guide
+- `ORACLE.md` - step-by-step guide for an Oracle Cloud Always Free VM with Docker and Caddy
 
 Do not upload `node_modules/`, `engine/target/`, or `android/`. The bundle does not include them.
 
@@ -165,6 +168,10 @@ git push
 ### Option C: Your own VPS (Docker + HTTPS)
 
 Use this for a server that never sleeps and does not depend on a free plan. You need a Linux server with Docker and SSH access. A domain name is strongly recommended so the game can use HTTPS and `wss://`.
+
+For Oracle Cloud Always Free, follow the complete step-by-step guide in [ORACLE.md](ORACLE.md). It uses `compose.yaml`, `Caddyfile`, and `.env.example` from the bundle, and includes tests to run before switching players over.
+
+Short version for other VPS providers:
 
 1. Build the bundle on this computer (section 1).
 2. Copy the bundle to the server:
